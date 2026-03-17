@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: zemi
+      POSTGRES_PASSWORD: zemi
+      POSTGRES_DB: zemi
+    ports:
+      - "5432:5432"
+    volumes:
+      - zemi_pg:/var/lib/postgresql/data
+
+volumes:
+  zemi_pg:
