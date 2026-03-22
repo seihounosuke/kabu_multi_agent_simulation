@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>6thターム マーケ稼働ガントチャート（3/23〜4/30）</title>
+<style>
+@page { size: A4 landscape; margin: 10mm 13mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic Medium', 'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 9px;
+  color: #1e293b;
+  background: white;
+  padding: 8px 10px;
+}
+.pg-title {
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  color: #0f172a;
+  margin-bottom: 3px;
+  letter-spacing: 0.02em;
+}
+.pg-sub {
+  font-size: 8px;
+  text-align: center;
+  color: #64748b;
+  margin-bottom: 12px;
+}
+/* ─── Layout ─── */
+.gantt-wrap { display: flex; width: 100%; }
+.col-lbl { width: 235px; flex-shrink: 0; }
+.col-bar { flex: 1; position: relative; overflow: hidden; }
+
+/* ─── Label cells ─── */
+.lh  { height: 48px; background: #f1f5f9; border: 1px solid #cbd5e1;
+       display: flex; align-items: center; padding: 0 8px;
+       font-weight: 700; font-size: 8px; color: #64748b; }
+.lsec { height: 36px; border: 1px solid #cbd5e1; border-top: none;
+        display: flex; flex-direction: column; justify-content: center;
+        padding: 0 8px; font-weight: 700; font-size: 9.5px; }
+.lsec small { font-size: 7px; font-weight: 400; color: #64748b; margin-top: 2px; }
+.ltask { height: 30px; border: 1px solid #cbd5e1; border-top: none;
+         display: flex; flex-direction: column; justify-content: center;
+         padding: 0 8px 0 14px; }
+.tname  { font-size: 8.5px; font-weight: 600; line-height: 1.3; }
+.tassign { font-size: 7.5px; color: #94a3b8; margin-top: 1px; }
+
+/* ─── Bar cells ─── */
+.bh  { height: 48px; border: 1px solid #cbd5e1; border-left: none;
+       position: relative; overflow: hidden; background: #f1f5f9; }
+.bsec { height: 36px; border: 1px solid #cbd5e1; border-left: none; border-top: none;
+        position: relative; overflow: hidden; }
+.btask { height: 30px; border: 1px solid #cbd5e1; border-left: none; border-top: none;
+         position: relative; overflow: hidden; }
+
+/* ─── Section accent ─── */
+.s1l  { border-left: 4px solid #3b82f6 !important; background: #eff6ff; }
+.s1t  { border-left: 3px solid #bfdbfe !important; }
+.s1b  { background: rgba(219,234,254,0.25); }
+.s2l  { border-left: 4px solid #16a34a !important; background: #f0fdf4; }
+.s2t  { border-left: 3px solid #bbf7d0 !important; }
+.s2b  { background: rgba(187,247,208,0.25); }
+.s3l  { border-left: 4px solid #ea580c !important; background: #fff7ed; }
+.s3t  { border-left: 3px solid #fed7aa !important; }
+.s3b  { background: rgba(254,215,170,0.25); }
+
+/* ─── Gantt bar ─── */
+.gbar {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  height: 18px; border-radius: 3px;
+  display: flex; align-items: center; padding: 0 6px;
+  font-size: 7px; font-weight: 600; color: white;
+  white-space: nowrap; overflow: hidden;
+  z-index: 2; min-width: 4px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+}
+/* ─── Milestone diamond ─── */
+.gms {
+  position: absolute; top: 50%;
+  width: 12px; height: 12px;
+  transform: translateY(-50%) translateX(-50%) rotate(45deg);
+  border-radius: 2px; z-index: 3;
+}
+.gms-lbl {
+  position: absolute; top: 50%;
+  transform: translateY(-50%) translateX(8px);
+  font-size: 6.5px; font-weight: 700;
+  z-index: 4; white-space: nowrap;
+  color: #1d4ed8;
+}
+
+/* ─── Date header ─── */
+.dlbl {
+  position: absolute; bottom: 6px;
+  font-size: 7.5px; color: #64748b;
+  transform: translateX(-50%); z-index: 5;
+}
+.dlbl.apr { color: #7c3aed; font-weight: 700; font-size: 8px; }
+.mlbl {
+  position: absolute; top: 5px;
+  font-size: 9px; font-weight: 800; color: #374151; z-index: 5;
+}
+.mlbl.apr { color: #7c3aed; }
+
+/* ─── Today ─── */
+.today-line {
+  position: absolute; top: 0; bottom: 0;
+  width: 2px; background: #ef4444; z-index: 10; opacity: 0.8;
+}
+.today-lbl {
+  position: absolute; top: 2px;
+  font-size: 6.5px; font-weight: 800; color: #ef4444;
+  transform: translateX(-50%); z-index: 11; white-space: nowrap;
+}
+
+/* ─── Bar colors ─── */
+.cb1 { background: #3b82f6; }
+.cb2 { background: #93c5fd; color: #1e3a8a; }
+.cg1 { background: #16a34a; }
+.cg2 { background: #4ade80; color: #14532d; }
+.co1 { background: #ea580c; }
+.co2 { background: #fb923c; color: #7c2d12; }
+.cp1 { background: #7c3aed; }
+.cs1 { background: #64748b; }
+.cm1 { background: #1d4ed8; }
+
+/* ─── Legend ─── */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 5px 16px;
+  margin-top: 8px; padding: 5px 10px;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;
+}
+.li { display: flex; align-items: center; gap: 4px; font-size: 7.5px; color: #475569; }
+.ls  { width: 12px; height: 9px; border-radius: 2px; }
+.ls-we { width: 12px; height: 9px; background: rgba(148,163,184,0.25); border: 1px solid #cbd5e1; border-radius: 1px; }
+
+/* ─── Note ─── */
+.note {
+  margin-top: 6px; padding: 4px 8px;
+  background: #f8fafc; border-left: 3px solid #94a3b8;
+  font-size: 7.5px; color: #64748b; line-height: 1.8;
+}
+</style>
+</head>
+<body>
+
+<div class="pg-title">6thターム　マーケ稼働イメージ（3/23〜4/30）</div>
+<div class="pg-sub">作成: 2026年3月22日　｜　★ = マイルストーン　｜　赤線 = 今日（3/22）</div>
+
+<div class="gantt-wrap" id="gantt"></div>
+
+<div class="legend">
+  <div class="li"><div class="ls cb1"></div>書籍：調査・出稿（松香）</div>
+  <div class="li"><div class="ls cb2"></div>書籍：個別インタビュー</div>
+  <div class="li"><div class="ls cg1"></div>講演会：制作（松香）</div>
+  <div class="li"><div class="ls cg2"></div>講演会：FB（ふじけんさん）</div>
+  <div class="li"><div class="ls cp1"></div>出稿開始</div>
+  <div class="li"><div class="ls co1"></div>LINE：第１稿（松香）</div>
+  <div class="li"><div class="ls co2"></div>LINE：テキスト修正</div>
+  <div class="li"><div class="ls cs1"></div>実装（サブワーク）</div>
+  <div class="li"><div class="ls-we"></div>土日</div>
+</div>
+
+<div class="note">
+  ※ 書籍販促：3月はほとんど稼働なし。アンケート（4/1〜2）→ 個別インタビュー（4/7〜10）→ 方針確定（4/14）→ Amazon Ads（4/21〜）<br>
+  ※ YouTube広告：モック作成（3/31〜4/2）完了後にFB → FB・台本確定は4/3〜4/4<br>
+  ※ LINE改善：第１稿（3/31〜4/2）→ テキストの自然さ修正・約4日（4/3〜4/6）→ 実装・約1週間（4/7〜4/14）
+</div>
+
+<script>
+// ─── Date math ───
+// Period: 3/23(day 0) → 4/30(day 38) = 39 day-slots → TOTAL=39
+const TOTAL = 39;
+
+function di(m, d) {
+  return Math.round((new Date(2026, m - 1, d) - new Date(2026, 2, 23)) / 86400000);
+}
+function lp(i) { return (i / TOTAL * 100).toFixed(3) + '%'; }
+function wp(s, e) { return ((e - s + 1) / TOTAL * 100).toFixed(3) + '%'; }
+
+// ─── Element builders ───
+function mkBar(sm, sd, em, ed, cls, lbl) {
+  const s = di(sm, sd), e = di(em, ed);
+  return `<div class="gbar ${cls}" style="left:${lp(s)};width:${wp(s,e)}">${lbl}</div>`;
+}
+
+function mkMs(m, d, lbl) {
+  const i = di(m, d);
+  return `<div class="gms cm1" style="left:${lp(i)}"></div>`
+       + `<span class="gms-lbl" style="left:${lp(i)}">★ ${m}/${d} ${lbl}</span>`;
+}
+
+function bgGrid() {
+  let h = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const date = new Date(2026, 2, 23 + i);
+    const dow  = date.getDay();
+    const isWE = dow === 0 || dow === 6;
+    const isMS = date.getDate() === 1; // month start
+    if (isWE) {
+      h += `<div style="position:absolute;top:0;bottom:0;left:${lp(i)};width:${wp(i,i)};`
+         + `background:rgba(203,213,225,0.22);z-index:0;pointer-events:none"></div>`;
+    }
+    const lc = isMS ? '#94a3b8' : '#e2e8f0';
+    const lw = isMS ? '1.5px'  : '1px';
+    h += `<div style="position:absolute;top:0;bottom:0;left:${lp(i)};width:${lw};`
+       + `background:${lc};z-index:1;pointer-events:none"></div>`;
+  }
+  return h;
+}
+
+function todayLine() {
+  // 今日は 3/22 = 1 day before chart start → draw at left edge as "今日"
+  return `<div class="today-line" style="left:0"></div>`;
+}
+
+function dateHdr() {
+  let h = bgGrid() + todayLine();
+  h += `<span class="today-lbl" style="left:2px">← 今日(3/22)</span>`;
+  // Month labels
+  h += `<span class="mlbl" style="left:${lp(0)}">3月</span>`;
+  h += `<span class="mlbl apr" style="left:${lp(di(4,1))}">4月</span>`;
+  // Day labels: every Monday + month-start + first/last
+  for (let i = 0; i < TOTAL; i++) {
+    const date = new Date(2026, 2, 23 + i);
+    const dow  = date.getDay();
+    const m    = date.getMonth() + 1;
+    const d    = date.getDate();
+    const isMon = dow === 1;
+    const isMS  = d === 1;
+    if (isMon || isMS || i === 0 || i === TOTAL - 1) {
+      const cls = isMS ? 'dlbl apr' : 'dlbl';
+      h += `<span class="${cls}" style="left:${lp(i)}">${m}/${d}</span>`;
+    }
+  }
+  return h;
+}
+
+// ─── Data ───
+const sections = [
+  {
+    id: 1, lc: 's1l', tc: 's1t', bc: 's1b',
+    title: '📚  書籍の販促',
+    summary: 'Amazon広告・YouTube等が主戦場。書籍経由入会者へのヒアリングを重視。',
+    tasks: [
+      { name: 'アンケート作成・全数調査',    assign: '松香・ふじけんさん・神田さん', sm:4,sd:1,  em:4,ed:2,  cls:'cb1', lbl:'4/1〜4/2' },
+      { name: '個別インタビュー（分担）',    assign: '松香・ふじけんさん・神田さん', sm:4,sd:7,  em:4,ed:10, cls:'cb2', lbl:'4/7〜4/10' },
+      { name: '販促の方針確定 ★',           assign: '松香・ふじけんさん・神田さん', ms:true, sm:4,sd:14, lbl:'方針確定' },
+      { name: 'Amazon Ads 出稿',             assign: '松香',                         sm:4,sd:21, em:4,ed:30, cls:'cb1', lbl:'4/21〜　クリック単価制' },
+    ]
+  },
+  {
+    id: 2, lc: 's2l', tc: 's2t', bc: 's2b',
+    title: '🎤  講演会流入増加',
+    summary: 'meta広告予算拡大・YouTube広告を新規制作して出稿。',
+    tasks: [
+      { name: 'CPA拡大依頼',                 assign: '松香・BINKSさん',    sm:3,sd:28, em:3,ed:31, cls:'cg1', lbl:'3/28〜3/31' },
+      { name: 'YouTube広告 モック作成',       assign: '松香',               sm:3,sd:31, em:4,ed:2,  cls:'cg1', lbl:'3/31〜4/2' },
+      { name: 'YouTube広告 FB・台本確定',     assign: 'ふじけんさん',       sm:4,sd:3,  em:4,ed:4,  cls:'cg2', lbl:'4/3〜4/4' },
+      { name: 'CM作成',                       assign: '松香',               sm:4,sd:7,  em:4,ed:11, cls:'cg1', lbl:'4/7〜4/11' },
+      { name: 'CM FB',                        assign: 'ふじけんさん',       sm:4,sd:13, em:4,ed:14, cls:'cg2', lbl:'4/13〜4/14' },
+      { name: '出稿開始 🚀',                 assign: '（meta広告・YouTube広告）', sm:4,sd:15, em:4,ed:30, cls:'cp1', lbl:'4/15〜4/30' },
+    ]
+  },
+  {
+    id: 3, lc: 's3l', tc: 's3t', bc: 's3b',
+    title: '💬  最初の7日間のLINE改善',
+    summary: '5thタームの残滓。第１稿→テキスト修正→実装の流れ。',
+    tasks: [
+      { name: '第１稿作成',                  assign: '松香',                       sm:3,sd:31, em:4,ed:2,  cls:'co1', lbl:'3/31〜4/2' },
+      { name: 'テキストの自然さの修正',       assign: 'ふじけんさん・佐野さん',     sm:4,sd:3,  em:4,ed:6,  cls:'co2', lbl:'4/3〜4/6（約4日）' },
+      { name: '実装',                         assign: 'サブワーク',                 sm:4,sd:7,  em:4,ed:14, cls:'cs1', lbl:'4/7〜4/14（約1週間）' },
+    ]
+  }
+];
+
+// ─── Render ───
+let left = '', right = '';
+
+// Header
+left  += '<div class="lh">タスク / 担当者</div>';
+right += `<div class="bh">${dateHdr()}</div>`;
+
+sections.forEach(sec => {
+  left  += `<div class="lsec ${sec.lc}">${sec.title}<small>${sec.summary}</small></div>`;
+  right += `<div class="bsec ${sec.bc}">${bgGrid()}${todayLine()}</div>`;
+
+  sec.tasks.forEach(t => {
+    left += `<div class="ltask ${sec.tc}">
+               <div class="tname">${t.name}</div>
+               <div class="tassign">${t.assign}</div>
+             </div>`;
+    let bars = bgGrid() + todayLine();
+    if (t.ms) {
+      bars += mkMs(t.sm, t.sd, t.lbl);
+    } else {
+      bars += mkBar(t.sm, t.sd, t.em, t.ed, t.cls, t.lbl);
+    }
+    right += `<div class="btask">${bars}</div>`;
+  });
+});
+
+document.getElementById('gantt').innerHTML =
+  `<div class="col-lbl">${left}</div><div class="col-bar">${right}</div>`;
+</script>
+</body>
+</html>
